@@ -1,0 +1,17 @@
+{
+  "name": "tamburo",
+  "private": true,
+  "description": "A synthesized drum kit in plain JavaScript, as a tracker device, running in an AudioWorklet or in Node.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./device": "./src/device.js"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "demo": "node tools/serve.mjs 8150"
+  },
+  "author": "MindContact | Roberto Luttino",
+  "engines": { "node": ">=18" }
+}
