@@ -1,5 +1,7 @@
 # tamburo
 
+*[Italiano](README.it.md)*
+
 A synthesized drum kit in plain JavaScript, as a tracker device: twelve
 pieces, no samples. The note picks the piece (C kick, C# rim, D snare, D#
 clap, E low tom, F mid tom, F# closed hat, G high tom, G# cowbell, A open
@@ -18,6 +20,10 @@ browser and in Node, where you can test and render offline. Born inside
 | Module | What it exports |
 |---|---|
 | `src/device.js` | the tracker device (default export) and `PIECES`, the names of the twelve pieces |
+| `src/voices.js` | `Voices`, `TICK_RATE`: the device played with several voices, outside a tracker. `setInstrument(fields)`, `setPreset(name)`, `configure(settings)`, `noteOn(note, velocity)`, `noteOff(note)`, `allNotesOff()`, `command(letter, param)`, `bend`, `gain`, `render(left, right, n)` |
+| `src/worklet.js` | the AudioWorklet processor `'tamburo'`: `Voices` behind a message port |
+| `src/node.js` | `createTamburoNode(ctx, { voices })`: loads the worklet, returns the node |
+| `src/editor.js` | the instrument editor for a host page (default export): `{ id, build(kit, instrument) }` |
 | `src/dsp.js` | the pieces it is built from: a state-variable filter, noise |
 
 ## As a tracker device
@@ -48,6 +54,53 @@ synth.noteOff();
 | `snap` | noise of the snare |
 | `volume` | 0–1 |
 | `pieces` | twelve `{ tune, decay, level }`: semitones, a factor on the piece's length, 0–1 |
+
+## In a page
+
+`src/node.js` loads the worklet and gives back an `AudioWorkletNode` that
+plays the device with several voices, no tracker needed:
+
+```js
+import { createTamburoNode } from './tamburo/src/node.js';
+
+const ctx = new AudioContext();
+const node = await createTamburoNode(ctx, { voices: 8 });
+node.connect(ctx.destination);
+node.port.postMessage({ type: 'preset', name: 'Kit analog boom' });
+node.port.postMessage({ type: 'noteOn', note: 60, velocity: 0.9 });
+node.port.postMessage({ type: 'noteOff', note: 60 });
+```
+
+The messages: `instrument` (the fields of the table above), `preset`,
+`configure`, `noteOn`, `noteOff`, `allNotesOff`, `command`, `bend`, `gain`;
+they are listed at the top of `src/worklet.js`.
+
+Without a worklet (in Node, in a test, in your own processor) use `Voices`:
+
+```js
+import { Voices } from './tamburo/src/index.js';
+
+const voices = new Voices(48000, { voices: 8 });
+voices.setPreset('Kit analog boom');
+voices.noteOn(60);
+voices.render(left, right, 128);        // stereo, overwrites the buffers
+voices.noteOff(60);
+```
+
+## As a plugin
+
+A host that speaks Hexline's device interface takes two modules: the device
+(`src/device.js`, pure computation, for the audio thread) and the editor of
+its instrument (`src/editor.js`, DOM, for the page). The editor exports
+`{ id, build(kit, instrument) }`: `build` returns the controls, made with
+the `kit` the host passes (`kit.range`, `kit.select`, `kit.section`...,
+described in Hexline's `docs/devices.md`), so it carries no styles and no
+framework. In Hexline the two lines are:
+
+```js
+import drums from '../../lib/tamburo/src/device.js';     // src/devices/index.js
+import drums from '../../lib/tamburo/src/editor.js';     // src/devices/editors.js
+```
 
 ## Development
 
