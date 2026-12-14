@@ -16,6 +16,14 @@
     "test": "node --test test/",
     "demo": "node tools/serve.mjs 8150"
   },
+  "keywords": ["drums", "drum-machine", "synth", "tracker", "audioworklet", "webaudio"],
   "author": "MindContact | Roberto Luttino",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MindContact/tamburo.git"
+  },
+  "homepage": "https://github.com/MindContact/tamburo#readme",
+  "bugs": "https://github.com/MindContact/tamburo/issues",
   "engines": { "node": ">=18" }
 }
